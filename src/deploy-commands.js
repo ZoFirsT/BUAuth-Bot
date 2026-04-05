@@ -18,6 +18,19 @@ const commands = [
   new SlashCommandBuilder()
     .setName('resetroles')
     .setDescription('รีเซ็ตยศทั้งหมดของคุณ'),
+
+  new SlashCommandBuilder()
+    .setName('friends')
+    .setDescription('ดูรายชื่อเพื่อนในคณะเดียวกัน'),
+
+  new SlashCommandBuilder()
+    .setName('setig')
+    .setDescription('ตั้งค่า Instagram ของคุณ (แสดงในห้องหาเพื่อน)')
+    .addStringOption(opt =>
+      opt.setName('ig')
+        .setDescription('ชื่อ IG ของคุณ (เว้นว่างเพื่อลบ)')
+        .setRequired(false)
+    ),
 ].map(cmd => cmd.toJSON());
 
 const rest = new REST().setToken(process.env.DISCORD_TOKEN);

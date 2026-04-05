@@ -1,5 +1,6 @@
 import { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { FACULTIES, DEGREE_LEVELS, YEAR_ROLES } from '../data/faculties.js';
+import { getUserIG } from '../data/userStore.js';
 
 // ===================================================
 // BU Brand Theme — Clean, Premium, No Emoji
@@ -427,6 +428,108 @@ export function buildLogEmbed(member, action, details) {
 }
 
 // ===================================================
+// Find Friends Panel — ห้องหาเพื่อนในคณะ
+// ===================================================
+export function buildFindFriendsEmbed() {
+  return new EmbedBuilder()
+    .setColor(BU_ORANGE)
+    .setAuthor({ name: 'BANGKOK UNIVERSITY', iconURL: BU_LOGO })
+    .setTitle('หาเพื่อนในคณะ')
+    .setThumbnail(BU_LOGO)
+    .setDescription(
+      `> *เชื่อมต่อกับเพื่อนร่วมคณะของคุณ*\n\n` +
+      `${LINE}\n\n` +
+      `กดปุ่มด้านล่างเพื่อดูรายชื่อสมาชิกที่อยู่คณะเดียวกับคุณ\n\n` +
+      `แสดงข้อมูล:\n` +
+      `\`  1  \`  ชื่อ Discord\n` +
+      `\`  2  \`  สาขาวิชา\n` +
+      `\`  3  \`  ชั้นปี\n` +
+      `\`  4  \`  Instagram (ถ้ามี)\n\n` +
+      `ตั้งค่า IG ด้วยคำสั่ง \`/setig\`\n\n` +
+      `${LINE}`
+    )
+    .setFooter({ text: 'Bangkok University · Find Friends', iconURL: BU_LOGO })
+    .setTimestamp();
+}
+
+export function buildFindFriendsButton() {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('find_friends')
+      .setLabel('ดูเพื่อนในคณะ')
+      .setStyle(ButtonStyle.Primary),
+  );
+}
+
+export function buildFriendsListEmbed(facultyName, members, page, totalPages, totalCount) {
+  const list = members.length > 0
+    ? members.map((m, i) => {
+        const dept = m.roles.cache.find(r => r.name.startsWith('Dept | '))?.name.replace('Dept | ', '') || '-';
+        const year = m.roles.cache.find(r => r.name.startsWith('Year | '))?.name.replace('Year | ', '') || '-';
+        const ig = getUserIG(m.id);
+        const num = page * 10 + i + 1;
+        const igLine = ig ? `\n      IG: \`@${ig}\`` : '';
+        return `\`${String(num).padStart(2, ' ')}\`  **${m.displayName}**\n` +
+               `      สาขา: \`${dept}\`  ·  ชั้นปี: \`${year}\`` + igLine;
+      }).join('\n\n')
+    : '*ยังไม่มีสมาชิกคนอื่นในคณะนี้*';
+
+  return new EmbedBuilder()
+    .setColor(BU_INFO)
+    .setAuthor({ name: 'BANGKOK UNIVERSITY', iconURL: BU_LOGO })
+    .setTitle(`เพื่อนในคณะ — ${facultyName}`)
+    .setDescription(
+      `${LINE}\n\n` +
+      `สมาชิกทั้งหมด: **${totalCount}** คน\n\n` +
+      list +
+      `\n\n${LINE}`
+    )
+    .setFooter({ text: `หน้า ${page + 1}/${totalPages} · Bangkok University`, iconURL: BU_LOGO })
+    .setTimestamp();
+}
+
+export function buildFriendsPagination(page, totalPages, roleId = '') {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`friends_prev_${page}_${roleId}`)
+      .setLabel('< ก่อน��น้า')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page === 0),
+    new ButtonBuilder()
+      .setCustomId(`friends_next_${page}_${roleId}`)
+      .setLabel('ถัดไป >')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page >= totalPages - 1),
+  );
+}
+
+export function buildFriendsPickFacultyEmbed() {
+  return new EmbedBuilder()
+    .setColor(BU_INFO)
+    .setAuthor({ name: 'BANGKOK UNIVERSITY', iconURL: BU_LOGO })
+    .setTitle('เลือกคณะที่ต้องการดู')
+    .setDescription(
+      `${LINE}\n\n` +
+      `คุณมียศหลายคณะ กรุณาเลือกคณะที่ต้องการดูเพื่อนร่วมคณะ\n\n` +
+      `${LINE}`
+    )
+    .setFooter({ text: 'Bangkok University · Find Friends', iconURL: BU_LOGO });
+}
+
+export function buildFriendsPickFacultySelect(facultyRoles) {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId('friends_pick_faculty')
+    .setPlaceholder('เลือกคณะ')
+    .addOptions(
+      [...facultyRoles.values()].map(r => ({
+        label: r.name.replace('Faculty | ', ''),
+        value: r.id,
+      }))
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// ===================================================
 // Info Embed
 // ===================================================
 export function buildInfoEmbed() {
@@ -446,7 +549,9 @@ export function buildInfoEmbed() {
       `\`/setup\` — ส่ง Role Panel ไปยังช่อง (Admin)\n` +
       `\`/info\` — แสดงข้อมูลคณะและสาขาทั้งหมด\n` +
       `\`/myroles\` — ดูยศปัจจุบันของคุณ\n` +
-      `\`/resetroles\` — รีเซ็ตยศทั้งหมด\n\n` +
+      `\`/resetroles\` — รีเซ็ตยศทั้งหมด\n` +
+      `\`/friends\` — ดูรายชื่อเพื่อนในคณะเดียวกัน\n` +
+      `\`/setig\` — ตั้งค่า Instagram ของคุณ\n\n` +
       `**หมายเหตุ**\n` +
       `การเลือกยศใหม่จะลบยศเก่าอัตโนมัติ\n` +
       `บอทจะสร้าง Role ให้อัตโนมัติหากยังไม่มีใน Server\n\n` +
