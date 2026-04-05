@@ -72,7 +72,7 @@ client.on('interactionCreate', async (interaction) => {
 
     // /myroles
     if (commandName === 'myroles') {
-      const prefixes = ['BU | ', 'Faculty | ', 'Dept | ', 'Year | ', 'Campus | '];
+      const prefixes = ['BU | ', 'Faculty | ', 'Dept | ', 'Year | '];
       const member = interaction.member;
       const buRoles = member.roles.cache
         .filter(r => prefixes.some(p => r.name.startsWith(p)))
@@ -95,7 +95,7 @@ client.on('interactionCreate', async (interaction) => {
 
     // /resetroles
     if (commandName === 'resetroles') {
-      const prefixes = ['BU | ', 'Faculty | ', 'Dept | ', 'Year | ', 'Campus | '];
+      const prefixes = ['BU | ', 'Faculty | ', 'Dept | ', 'Year | '];
       const member = interaction.member;
       const rolesToRemove = member.roles.cache.filter(r =>
         prefixes.some(p => r.name.startsWith(p))
@@ -154,18 +154,29 @@ client.on('interactionCreate', async (interaction) => {
       // All other interactions
       await handleInteraction(interaction, LOG_CHANNEL_ID);
     } catch (error) {
+      // Ignore expired interactions (10062)
+      if (error.code === 10062) return;
       console.error('[ERROR] Interaction handler:', error);
-      const reply = {
-        content: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง',
-        flags: 64,
-      };
-      if (interaction.replied || interaction.deferred) {
-        await interaction.followUp(reply);
-      } else {
-        await interaction.reply(reply);
+      try {
+        const reply = {
+          content: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง',
+          flags: 64,
+        };
+        if (interaction.replied || interaction.deferred) {
+          await interaction.followUp(reply);
+        } else {
+          await interaction.reply(reply);
+        }
+      } catch {
+        // interaction already expired, ignore
       }
     }
   }
+});
+
+// Prevent crash on unhandled rejections
+process.on('unhandledRejection', (error) => {
+  console.error('[UNHANDLED]', error.message || error);
 });
 
 // ---- Login ----

@@ -207,7 +207,3 @@ export const YEAR_ROLES = [
   { id: 'year5', name: 'ชั้นปีที่ 5' },
   { id: 'alumni', name: 'ศิษย์เก่า' },
 ];
-
-export const CAMPUS_ROLES = [
-  { id: 'rangsit', name: 'วิทยาเขตรังสิต' },
-];

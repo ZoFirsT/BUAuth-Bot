@@ -1,5 +1,5 @@
 import { EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { FACULTIES, DEGREE_LEVELS, YEAR_ROLES, CAMPUS_ROLES } from '../data/faculties.js';
+import { FACULTIES, DEGREE_LEVELS, YEAR_ROLES } from '../data/faculties.js';
 
 // ===================================================
 // BU Brand Theme — Clean, Premium, No Emoji
@@ -320,7 +320,6 @@ export function buildConfirmEmbed(session) {
   const faculty = FACULTIES.find(f => f.id === session.faculty);
   const dept = faculty?.departments.find(d => d.id === session.department);
   const year = YEAR_ROLES.find(y => y.id === session.year);
-  const campus = CAMPUS_ROLES.find(c => c.id === session.campus);
 
   return new EmbedBuilder()
     .setColor(BU_ORANGE)
@@ -334,7 +333,7 @@ export function buildConfirmEmbed(session) {
     .addFields(
       { name: 'ระดับการศึกษา', value: `\`${degreeLabel}\``, inline: true },
       { name: 'ชั้นปี', value: `\`${year?.name || '-'}\``, inline: true },
-      { name: 'วิทยาเขต', value: `\`${campus?.name || 'ไม่ระบุ'}\``, inline: true },
+      { name: '\u200b', value: '\u200b', inline: true },
       { name: 'คณะ', value: `\`${faculty?.name || '-'}\``, inline: false },
       { name: 'สาขาวิชา', value: `\`${dept?.name || '-'}\``, inline: false },
     )
@@ -348,7 +347,7 @@ export function buildConfirmButtons() {
       .setLabel('ยืนยัน')
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
-      .setCustomId('back_to_yearcampus')
+      .setCustomId('back_to_year')
       .setLabel('< ย้อนกลับ')
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
@@ -368,7 +367,6 @@ export function buildSuccessEmbed(session) {
   const faculty = FACULTIES.find(f => f.id === session.faculty);
   const dept = faculty?.departments.find(d => d.id === session.department);
   const year = YEAR_ROLES.find(y => y.id === session.year);
-  const campus = CAMPUS_ROLES.find(c => c.id === session.campus);
 
   return new EmbedBuilder()
     .setColor(BU_SUCCESS)
@@ -382,7 +380,7 @@ export function buildSuccessEmbed(session) {
     .addFields(
       { name: 'ระดับการศึกษา', value: `\`${degreeLabel}\``, inline: true },
       { name: 'ชั้นปี', value: `\`${year?.name || '-'}\``, inline: true },
-      { name: 'วิทยาเขต', value: `\`${campus?.name || 'ไม่ระบุ'}\``, inline: true },
+      { name: '\u200b', value: '\u200b', inline: true },
       { name: 'คณะ', value: `\`${faculty?.name || '-'}\``, inline: false },
       { name: 'สาขาวิชา', value: `\`${dept?.name || '-'}\``, inline: false },
     )
@@ -404,7 +402,7 @@ export function buildMyRolesEmbed(member, buRoles) {
     .addFields(
       { name: 'ระดับการศึกษา', value: `\`${get('BU | ')}\``, inline: true },
       { name: 'ชั้นปี', value: `\`${get('Year | ')}\``, inline: true },
-      { name: 'วิทยาเขต', value: `\`${get('Campus | ')}\``, inline: true },
+      { name: '\u200b', value: '\u200b', inline: true },
       { name: 'คณะ', value: `\`${get('Faculty | ')}\``, inline: false },
       { name: 'สาขาวิชา', value: `\`${get('Dept | ')}\``, inline: false },
     )

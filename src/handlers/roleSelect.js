@@ -1,9 +1,9 @@
-import { FACULTIES, DEGREE_LEVELS, YEAR_ROLES, CAMPUS_ROLES } from '../data/faculties.js';
+import { FACULTIES, DEGREE_LEVELS, YEAR_ROLES } from '../data/faculties.js';
 import {
   buildDegreeEmbed, buildDegreeSelect,
   buildFacultyEmbed, buildFacultySelect, buildFacultyBackButton,
   buildDepartmentEmbed, buildDepartmentSelect, buildDepartmentBackButton,
-  buildYearCampusEmbed, buildYearSelect, buildCampusButtons,
+  buildYearEmbed, buildYearSelect, buildYearButtons,
   buildConfirmEmbed, buildConfirmButtons,
   buildSuccessEmbed, buildLogEmbed,
 } from '../utils/embeds.js';
@@ -18,10 +18,8 @@ const PREFIXES = {
   faculty: 'Faculty | ',
   department: 'Dept | ',
   year: 'Year | ',
-  campus: 'Campus | ',
 };
 
-// Session timeout: 10 minutes
 const SESSION_TIMEOUT = 10 * 60 * 1000;
 
 // ===================================================
@@ -83,7 +81,6 @@ async function sendLog(guild, logChannelId, embed) {
 // Apply All Roles from Session
 // ===================================================
 async function applyRoles(member, guild, session) {
-  // Remove all old BU roles
   for (const prefix of Object.values(PREFIXES)) {
     await removeRolesInCategory(member, prefix);
   }
@@ -124,15 +121,6 @@ async function applyRoles(member, guild, session) {
     const year = YEAR_ROLES.find(y => y.id === session.year);
     if (year) {
       const role = await findOrCreateRole(guild, `${PREFIXES.year}${year.name}`, BU_GOLD);
-      await member.roles.add(role);
-    }
-  }
-
-  // Campus
-  if (session.campus && session.campus !== 'skip') {
-    const campus = CAMPUS_ROLES.find(c => c.id === session.campus);
-    if (campus) {
-      const role = await findOrCreateRole(guild, `${PREFIXES.campus}${campus.name}`, 0x1ABC9C);
       await member.roles.add(role);
     }
   }
@@ -227,8 +215,8 @@ export async function handleInteraction(interaction, logChannelId = null) {
     setSession(interaction.user.id, { department: deptId });
 
     await interaction.update({
-      embeds: [buildYearCampusEmbed()],
-      components: [buildYearSelect(), buildCampusButtons()],
+      embeds: [buildYearEmbed()],
+      components: [buildYearSelect(), buildYearButtons()],
     });
     return;
   }
@@ -256,44 +244,37 @@ export async function handleInteraction(interaction, logChannelId = null) {
     const yearId = interaction.values[0];
     setSession(interaction.user.id, { year: yearId });
 
-    // Stay on same page so user can also pick campus
     await interaction.update({
-      embeds: [buildYearCampusEmbed()],
-      components: [buildYearSelect(), buildCampusButtons()],
+      embeds: [buildYearEmbed()],
+      components: [buildYearSelect(), buildYearButtons()],
     });
     return;
   }
 
-  // ---- Step 4: Campus Selection -> Confirm ----
-  if (interaction.isButton() && interaction.customId.startsWith('campus_')) {
-    const campusId = interaction.customId.replace('campus_', '');
+  // ---- Year Next -> Confirm ----
+  if (interaction.isButton() && interaction.customId === 'year_next') {
     const session = getSession(interaction.user.id);
 
-    // Make sure year is selected
     if (!session?.year) {
       await interaction.reply({
-        content: 'กรุณาเลือกชั้นปีก่อนกดเลือกวิทยาเขต',
+        content: 'กรุณาเลือกชั้นปีก่อนกดถัดไป',
         flags: 64,
       });
       return;
     }
 
-    setSession(interaction.user.id, { campus: campusId });
-    const updatedSession = getSession(interaction.user.id);
-
-    // Show confirmation
     await interaction.update({
-      embeds: [buildConfirmEmbed(updatedSession)],
+      embeds: [buildConfirmEmbed(session)],
       components: [buildConfirmButtons()],
     });
     return;
   }
 
-  // ---- Back to Year/Campus ----
-  if (interaction.isButton() && interaction.customId === 'back_to_yearcampus') {
+  // ---- Back to Year ----
+  if (interaction.isButton() && interaction.customId === 'back_to_year') {
     await interaction.update({
-      embeds: [buildYearCampusEmbed()],
-      components: [buildYearSelect(), buildCampusButtons()],
+      embeds: [buildYearEmbed()],
+      components: [buildYearSelect(), buildYearButtons()],
     });
     return;
   }
@@ -332,7 +313,7 @@ export async function handleInteraction(interaction, logChannelId = null) {
       components: [],
     });
 
-    // Send welcome DM
+    // Welcome DM
     try {
       await member.send({
         content: [
@@ -346,7 +327,7 @@ export async function handleInteraction(interaction, logChannelId = null) {
         ].join('\n'),
       });
     } catch {
-      // DM might be blocked, ignore
+      // DM blocked
     }
 
     clearSession(interaction.user.id);
